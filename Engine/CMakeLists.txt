@@ -101,6 +101,13 @@ set(ENGINE_SOURCES
     Source/Scene/Components/CameraControllerComponent.cpp
     Source/Scene/Components/LightComponent.h
     Source/Scene/Components/LightComponent.cpp
+    Source/Scene/Components/RigidBodyComponent.h
+    Source/Scene/Components/RigidBodyComponent.cpp
+    Source/Physics/IPhysicsWorld.h
+    Source/Physics/PhysicsWorldFactory.h
+    Source/Physics/PhysicsWorldFactory.cpp
+    Source/Physics/Jolt/JoltPhysicsWorld.h
+    Source/Physics/Jolt/JoltPhysicsWorld.cpp
     Source/Resource/Material.cpp
     Source/Resource/Material.h
     Source/Resource/MaterialFactory.h
@@ -148,7 +155,7 @@ target_include_directories(${PROJECT_NAME}Lib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR
 target_include_directories(${PROJECT_NAME}Lib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/imguizmo)
 
 # tests
-add_executable(${PROJECT_NAME}TestRunner Tests/InputEventTests.cpp Tests/EventsTests.cpp Tests/GLFWKeyMapperTests.cpp)
+add_executable(${PROJECT_NAME}TestRunner Tests/InputEventTests.cpp Tests/EventsTests.cpp Tests/GLFWKeyMapperTests.cpp Tests/PhysicsTests.cpp)
 target_link_libraries(${PROJECT_NAME}TestRunner PRIVATE ${PROJECT_NAME}Lib)
 
 # ###
@@ -206,6 +213,9 @@ target_link_libraries(${PROJECT_NAME}TestRunner PRIVATE glfw)
 
 find_package(glm CONFIG REQUIRED)
 target_link_libraries(${PROJECT_NAME}Lib PUBLIC glm::glm)
+
+find_package(Jolt REQUIRED)
+target_link_libraries(${PROJECT_NAME}Lib PRIVATE Jolt::Jolt)
 
 find_package(GTest REQUIRED)
 target_link_libraries(${PROJECT_NAME}TestRunner PRIVATE gtest::gtest)

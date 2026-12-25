@@ -10,10 +10,14 @@ namespace DarrJorge
 class Entity;
 class CameraComponent;
 class LightComponent;
+class IPhysicsWorld;
 
 class Scene
 {
 public:
+    Scene();
+    ~Scene();
+
     void addObject(std::shared_ptr<Entity> entity);
     void update(float deltaTime);
 
@@ -30,7 +34,12 @@ public:
     void setActiveLight(std::shared_ptr<Entity> lightEntity);
     [[nodiscard]] LightComponent* activeLight() const;
 
+    [[nodiscard]] IPhysicsWorld& physicsWorld();
+
 private:
+    // Declared before the entities so it is destroyed after their RigidBodyComponents release their bodies.
+    std::unique_ptr<IPhysicsWorld> m_physicsWorld;
+
     std::vector<std::shared_ptr<Entity>> m_entities;
     std::shared_ptr<Entity> m_activeCameraEntity;
     std::shared_ptr<Entity> m_lightEntity;

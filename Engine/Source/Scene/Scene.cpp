@@ -3,8 +3,16 @@
 #include "Components/CameraComponent.h"
 #include "Components/CameraControllerComponent.h"
 #include "Components/LightComponent.h"
+#include "Physics/IPhysicsWorld.h"
+#include "Physics/PhysicsWorldFactory.h"
 
 using namespace DarrJorge;
+
+Scene::Scene() : m_physicsWorld(PhysicsWorldFactory::Create())
+{
+}
+
+Scene::~Scene() = default;
 
 void Scene::addObject(std::shared_ptr<Entity> entity)
 {
@@ -18,6 +26,8 @@ const std::vector<std::shared_ptr<Entity>>& Scene::entities() const
 
 void Scene::update(float deltaTime)
 {
+    m_physicsWorld->step(deltaTime);
+
     for (const auto& entity : m_entities)
     {
         entity->update(deltaTime);
@@ -84,4 +94,9 @@ void Scene::setActiveLight(std::shared_ptr<Entity> lightEntity)
 LightComponent* Scene::activeLight() const
 {
     return m_lightEntity ? m_lightEntity->getComponent<LightComponent>() : nullptr;
+}
+
+IPhysicsWorld& Scene::physicsWorld()
+{
+    return *m_physicsWorld;
 }
