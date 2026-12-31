@@ -13,11 +13,12 @@ class IWindow;
 class Renderer;
 class Scene;
 class EditorLayer;
+class IApplication;
 
 class Engine final : public NonCopyable
 {
 public:
-    Engine(std::unique_ptr<WindowManager> windowManager);
+    Engine(std::unique_ptr<WindowManager> windowManager, std::unique_ptr<IApplication> application);
     ~Engine();
 
     void run();
@@ -27,8 +28,13 @@ public:
 private:
     void onWindowEvent(const InputEvent& event);
 
+    [[nodiscard]] bool editorWantsMouse() const;
+    [[nodiscard]] bool editorWantsKeyboard() const;
+
 private:
     const std::unique_ptr<WindowManager> m_windowManager;
+    // Declared before the scene and editor so it outlives everything created from it.
+    std::unique_ptr<IApplication> m_application;
     std::shared_ptr<IWindow> m_window;
     std::unique_ptr<Renderer> m_renderer;
     std::unique_ptr<Scene> m_scene;

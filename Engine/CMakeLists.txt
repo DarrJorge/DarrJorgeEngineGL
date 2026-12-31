@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 23)
 
 # common options
 project(DarrJorgeEngine VERSION 1.0.0)
-add_executable(${PROJECT_NAME} Source/main.cpp)
+add_executable(${PROJECT_NAME} Demo/main.cpp Demo/DemoApplication.h Demo/DemoApplication.cpp)
 
 option(ENGINE_USE_GLFW "Use GLFW as window backend" ON)
 set(ENGINE_RENDERER_API "OpenGL" CACHE STRING "Renderer backend")
@@ -24,6 +24,7 @@ configure_file(EngineConfig.h.template ${CMAKE_CURRENT_SOURCE_DIR}/Source/Engine
 set(ENGINE_SOURCES 
     Source/Core/Engine.h
     Source/Core/Engine.cpp
+    Source/Core/IApplication.h
     Source/Scene/Camera.h
     Source/Scene/Camera.cpp    
     Source/Core/Utility.h
@@ -54,6 +55,8 @@ set(ENGINE_SOURCES
     Source/Render/Renderer/RendererAPIFactory.cpp
     Source/Render/Renderer/RenderCommand.h
     Source/Render/Renderer/RenderCommand.cpp
+    Source/Render/Renderer/SpriteDrawList.h
+    Source/Render/Renderer/SpriteDrawList.cpp
     Source/Render/RHI/IVertexArray.h
     Source/Render/RHI/RenderDevice.h
     Source/Render/RHI/RenderDeviceFactory.h
@@ -80,7 +83,6 @@ set(ENGINE_SOURCES
     Source/Resource/Mesh.h
     Source/Resource/Mesh.cpp
     Source/Resource/MeshFactory.h
-    Source/Resource/Mesh.cpp 
     Source/Scene/Scene.h
     Source/Scene/Scene.cpp
     Source/Scene/SceneFactory.h
@@ -103,6 +105,8 @@ set(ENGINE_SOURCES
     Source/Scene/Components/LightComponent.cpp
     Source/Scene/Components/RigidBodyComponent.h
     Source/Scene/Components/RigidBodyComponent.cpp
+    Source/Scene/Components/SpriteRendererComponent.h
+    Source/Scene/Components/SpriteRendererComponent.cpp
     Source/Physics/IPhysicsWorld.h
     Source/Physics/PhysicsWorldFactory.h
     Source/Physics/PhysicsWorldFactory.cpp
@@ -155,7 +159,7 @@ target_include_directories(${PROJECT_NAME}Lib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR
 target_include_directories(${PROJECT_NAME}Lib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/imguizmo)
 
 # tests
-add_executable(${PROJECT_NAME}TestRunner Tests/InputEventTests.cpp Tests/EventsTests.cpp Tests/GLFWKeyMapperTests.cpp Tests/PhysicsTests.cpp)
+add_executable(${PROJECT_NAME}TestRunner Tests/InputEventTests.cpp Tests/EventsTests.cpp Tests/GLFWKeyMapperTests.cpp Tests/PhysicsTests.cpp Tests/SceneTests.cpp Tests/GLTestContext.h Tests/GLVertexArrayTests.cpp Tests/GLRendererTests.cpp Tests/CameraTests.cpp Tests/CameraControllerTests.cpp Tests/SpriteSortingTests.cpp)
 target_link_libraries(${PROJECT_NAME}TestRunner PRIVATE ${PROJECT_NAME}Lib)
 
 # ###
@@ -200,6 +204,7 @@ target_link_libraries(${PROJECT_NAME}Lib PUBLIC spdlog::spdlog)
 
 find_package(glad REQUIRED)
 target_link_libraries(${PROJECT_NAME}Lib PRIVATE glad::glad)
+target_link_libraries(${PROJECT_NAME}TestRunner PRIVATE glad::glad)
 
 find_package(stb REQUIRED)
 target_link_libraries(${PROJECT_NAME}Lib PRIVATE stb::stb)

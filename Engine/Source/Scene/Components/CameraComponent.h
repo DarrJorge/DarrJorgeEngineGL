@@ -12,6 +12,20 @@ public:
 
     void setPosition(const glm::vec3& position);
     void setPerspective(float fovDegrees, float aspectRatio, float nearPlane, float farPlane);
+    void setOrthographic(float halfHeight, float aspectRatio, float nearPlane, float farPlane);
+
+    [[nodiscard]] bool isOrthographic() const;
+
+    void setOrthoHalfHeight(float halfHeight);
+    void setYawPitch(float yawDegrees, float pitchDegrees);
+
+    [[nodiscard]] float yaw() const;
+    [[nodiscard]] float pitch() const;
+    [[nodiscard]] float fov() const;
+    [[nodiscard]] float orthoHalfHeight() const;
+    [[nodiscard]] float aspectRatio() const;
+    [[nodiscard]] float nearPlane() const;
+    [[nodiscard]] float farPlane() const;
 
     [[nodiscard]] const glm::mat4& viewMatrix() const;
     [[nodiscard]] const glm::mat4& projectionMatrix() const;

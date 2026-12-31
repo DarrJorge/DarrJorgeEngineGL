@@ -16,5 +16,8 @@ public:
     virtual void drawIndexed(IVertexArray* vertexArray) override;
 
     virtual void setViewport(int x, int y, int width, int height) override;
+
+    void setBlending(bool enabled) override;
+    void setDepthWrite(bool enabled) override;
 };
 }  // namespace DarrJorge

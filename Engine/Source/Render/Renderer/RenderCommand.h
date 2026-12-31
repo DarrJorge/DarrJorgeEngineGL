@@ -19,6 +19,9 @@ public:
 
     static void setViewport(int x, int y, int width, int height);
 
+    static void setBlending(bool enabled);
+    static void setDepthWrite(bool enabled);
+
 private:
     static std::unique_ptr<RendererAPI> s_api;
 };

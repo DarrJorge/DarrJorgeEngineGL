@@ -20,8 +20,16 @@ public:
     void onKeyEvent(Key key, KeyAction action);
     void onMouseMove(double x, double y);
     void onMouseButton(MouseButton button, KeyAction action);
+    // Zooms an orthographic camera; ignored for perspective.
+    void onMouseScroll(double yOffset);
 
     [[nodiscard]] std::string_view typeName() const override { return "CameraController"; }
+
+private:
+    CameraComponent* camera();
+
+    void updatePerspective(CameraComponent& camera, float deltaTime);
+    void updateOrthographic(CameraComponent& camera, float deltaTime);
 
 private:
     float m_moveSpeed;

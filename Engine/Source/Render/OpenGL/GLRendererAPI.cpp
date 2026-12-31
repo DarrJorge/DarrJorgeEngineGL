@@ -23,10 +23,32 @@ void GLRendererAPI::clear()
 void GLRendererAPI::drawIndexed(IVertexArray* vertexArray)
 {
     if (!vertexArray) return;
-    glDrawElements(GL_TRIANGLES, vertexArray->getIndexBuffer()->getCount(), GL_UNSIGNED_INT, nullptr);
+
+    const auto& indexBuffer = vertexArray->getIndexBuffer();
+    if (!indexBuffer) return;
+
+    vertexArray->bind();
+    glDrawElements(GL_TRIANGLES, indexBuffer->getCount(), GL_UNSIGNED_INT, nullptr);
 }
 
 void GLRendererAPI::setViewport(int x, int y, int width, int height)
 {
     glViewport(x, y, width, height);
+}
+void GLRendererAPI::setBlending(bool enabled)
+{
+    if (enabled)
+    {
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    }
+    else
+    {
+        glDisable(GL_BLEND);
+    }
+}
+
+void GLRendererAPI::setDepthWrite(bool enabled)
+{
+    glDepthMask(enabled ? GL_TRUE : GL_FALSE);
 }

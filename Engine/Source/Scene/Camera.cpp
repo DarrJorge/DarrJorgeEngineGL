@@ -28,11 +28,29 @@ void Camera::setPosition(const glm::vec3& position)
 
 void Camera::setPerspective(float fovDegrees, float aspectRatio, float nearPlane, float farPlane)
 {
+    m_projectionType = ProjectionType::Perspective;
     m_fov = fovDegrees;
     m_aspectRatio = aspectRatio;
     m_nearPlane = nearPlane;
     m_farPlane = farPlane;
 
+    updateProjection();
+}
+
+void Camera::setOrthographic(float halfHeight, float aspectRatio, float nearPlane, float farPlane)
+{
+    m_projectionType = ProjectionType::Orthographic;
+    m_orthoHalfHeight = halfHeight;
+    m_aspectRatio = aspectRatio;
+    m_nearPlane = nearPlane;
+    m_farPlane = farPlane;
+
+    updateProjection();
+}
+
+void Camera::setOrthoHalfHeight(float halfHeight)
+{
+    m_orthoHalfHeight = halfHeight;
     updateProjection();
 }
 
@@ -43,6 +61,13 @@ void Camera::updateView()
 
 void Camera::updateProjection()
 {
+    if (m_projectionType == ProjectionType::Orthographic)
+    {
+        const float halfWidth = m_orthoHalfHeight * m_aspectRatio;
+        m_projection = glm::ortho(-halfWidth, halfWidth, -m_orthoHalfHeight, m_orthoHalfHeight, m_nearPlane, m_farPlane);
+        return;
+    }
+
     m_projection = glm::perspective(glm::radians(m_fov), m_aspectRatio, m_nearPlane, m_farPlane);
 }
 

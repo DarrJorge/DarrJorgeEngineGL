@@ -63,8 +63,11 @@ GLIndexBuffer::GLIndexBuffer(const uint32_t* indices, uint32_t count, BufferUsag
 
     GLenum glUsage = ConvertUsage(usage);
 
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, m_count * sizeof(uint32_t), indices, glUsage);
+    // Upload through GL_COPY_WRITE_BUFFER: binding GL_ELEMENT_ARRAY_BUFFER here would overwrite
+    // the index buffer of whichever VAO happens to be bound.
+    glBindBuffer(GL_COPY_WRITE_BUFFER, m_EBO);
+    glBufferData(GL_COPY_WRITE_BUFFER, m_count * sizeof(uint32_t), indices, glUsage);
+    glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 }
 
 GLIndexBuffer::~GLIndexBuffer()

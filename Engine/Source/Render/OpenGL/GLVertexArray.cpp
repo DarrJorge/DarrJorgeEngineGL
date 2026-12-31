@@ -118,5 +118,8 @@ void GLVertexArray::addVertexBuffer(const std::shared_ptr<IVertexBuffer>& vertex
 void GLVertexArray::setIndexBuffer(const std::shared_ptr<IIndexBuffer>& indexBuffer)
 {
     m_indexBuffer = indexBuffer;
+
+    // The element buffer binding is VAO state, so our VAO must be bound when attaching it.
+    glBindVertexArray(m_vao);
     m_indexBuffer->bind();
 }

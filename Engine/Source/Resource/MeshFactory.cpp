@@ -68,17 +68,44 @@ std::shared_ptr<Mesh> MeshFactory::createCube()
     auto vertexBuffer = renderDevice->createVertexBuffer(vertices, sizeof(vertices));
     auto indexBuffer = renderDevice->createIndexBuffer(indices, std::size(indices));
 
-    VertexLayout layout = {
-        {VertexSemantic::Position, VertexElementType::Float3},
-        {VertexSemantic::Color, VertexElementType::Float4},
-        {VertexSemantic::TexCoord, VertexElementType::Float2},
-        {VertexSemantic::Normal, VertexElementType::Float3}};
+    VertexLayout layout = {{VertexSemantic::Position, VertexElementType::Float3}, {VertexSemantic::Color, VertexElementType::Float4},
+        {VertexSemantic::TexCoord, VertexElementType::Float2}, {VertexSemantic::Normal, VertexElementType::Float3}};
 
     vertexBuffer->setLayout(layout);
 
     vertexArray->addVertexBuffer(vertexBuffer);
     vertexArray->setIndexBuffer(indexBuffer);
-    vertexArray->bind();
+    vertexArray->unbind();
 
     return mesh;
+}
+
+std::shared_ptr<Mesh> MeshFactory::createQuad()
+{
+    // clang-format off
+    // Same layout as the cube: position, color, texCoord, normal.
+    constexpr float vertices[] = {
+        -0.5f, -0.5f, 0.0f,   1.0f, 1.0f, 1.0f, 1.0f,   0.0f, 0.0f,   0.0f, 0.0f, 1.0f,
+         0.5f, -0.5f, 0.0f,   1.0f, 1.0f, 1.0f, 1.0f,   1.0f, 0.0f,   0.0f, 0.0f, 1.0f,
+         0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 1.0f, 1.0f,   1.0f, 1.0f,   0.0f, 0.0f, 1.0f,
+        -0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 1.0f, 1.0f,   0.0f, 1.0f,   0.0f, 0.0f, 1.0f,
+    };
+
+    constexpr uint32_t indices[] = {0, 1, 2, 2, 3, 0};
+    // clang-format on
+
+    auto renderDevice = RenderDeviceFactory::Create();
+    auto vertexArray = renderDevice->createVertexArray();
+
+    auto vertexBuffer = renderDevice->createVertexBuffer(vertices, sizeof(vertices));
+    auto indexBuffer = renderDevice->createIndexBuffer(indices, std::size(indices));
+
+    vertexBuffer->setLayout({{VertexSemantic::Position, VertexElementType::Float3}, {VertexSemantic::Color, VertexElementType::Float4},
+        {VertexSemantic::TexCoord, VertexElementType::Float2}, {VertexSemantic::Normal, VertexElementType::Float3}});
+
+    vertexArray->addVertexBuffer(vertexBuffer);
+    vertexArray->setIndexBuffer(indexBuffer);
+    vertexArray->unbind();
+
+    return std::make_shared<Mesh>(vertexArray);
 }

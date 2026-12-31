@@ -56,3 +56,23 @@ void RenderCommand::setViewport(int x, int y, int width, int height)
     }
     s_api->setViewport(x, y, width, height);
 }
+
+void RenderCommand::setBlending(bool enabled)
+{
+    if (!s_api)
+    {
+        LOG(LogRenderCommand, Error, "RenderCommand::setBlending called before init()");
+        return;
+    }
+    s_api->setBlending(enabled);
+}
+
+void RenderCommand::setDepthWrite(bool enabled)
+{
+    if (!s_api)
+    {
+        LOG(LogRenderCommand, Error, "RenderCommand::setDepthWrite called before init()");
+        return;
+    }
+    s_api->setDepthWrite(enabled);
+}

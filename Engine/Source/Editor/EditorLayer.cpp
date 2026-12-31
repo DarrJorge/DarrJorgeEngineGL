@@ -20,6 +20,16 @@ using namespace DarrJorge;
 
 namespace
 {
+// Placed in front of the whole scene; the orthographic size, not the distance, sets the zoom.
+constexpr float c_view2DCameraZ = 50.0f;
+constexpr float c_view2DHalfHeight = 5.0f;
+constexpr float c_view2DNearPlane = 0.1f;
+constexpr float c_view2DFarPlane = 200.0f;
+
+// Yaw -90 with zero pitch looks down -Z (see Camera::updateOrientation).
+constexpr float c_view2DYaw = -90.0f;
+constexpr float c_view2DPitch = 0.0f;
+
 ImGuizmo::OPERATION ToImGuizmoOperation(GizmoOperation operation)
 {
     switch (operation)
@@ -30,7 +40,7 @@ ImGuizmo::OPERATION ToImGuizmoOperation(GizmoOperation operation)
     }
     return ImGuizmo::TRANSLATE;
 }
-}
+}  // namespace
 
 EditorLayer::EditorLayer(IWindow& window)
 {
@@ -49,8 +59,10 @@ EditorLayer::~EditorLayer()
     ImGui::DestroyContext();
 }
 
-void EditorLayer::render(const Scene& scene)
+void EditorLayer::render(Scene& scene)
 {
+    const std::shared_ptr<Entity> selected = m_selectedEntity.lock();
+
     m_rendererBackend->newFrame();
     m_platformBackend->newFrame();
     ImGui::NewFrame();
@@ -66,6 +78,9 @@ void EditorLayer::render(const Scene& scene)
             }
             ImGui::EndMenu();
         }
+
+        drawViewModeButtons(scene.activeCamera());
+
         ImGui::EndMainMenuBar();
     }
 
@@ -73,10 +88,10 @@ void EditorLayer::render(const Scene& scene)
     {
         for (const auto& entity : scene.entities())
         {
-            const bool isSelected = (entity.get() == m_selectedEntity);
+            const bool isSelected = (entity == selected);
             if (ImGui::Selectable(entity->name().c_str(), isSelected))
             {
-                m_selectedEntity = entity.get();
+                m_selectedEntity = entity;
             }
         }
     }
@@ -84,9 +99,14 @@ void EditorLayer::render(const Scene& scene)
 
     if (ImGui::Begin("Inspector"))
     {
-        if (m_selectedEntity)
+        if (selected)
         {
-            ImGui::Text("Name: %s", m_selectedEntity->name().c_str());
+            ImGui::Text("Name: %s", selected->name().c_str());
+            ImGui::SameLine();
+            if (ImGui::Button("Delete"))
+            {
+                scene.removeObject(*selected);
+            }
             ImGui::Separator();
 
             if (ImGui::RadioButton("Translate", m_gizmoOperation == GizmoOperation::Translate))
@@ -105,7 +125,7 @@ void EditorLayer::render(const Scene& scene)
             }
             ImGui::Separator();
 
-            for (auto* component : m_selectedEntity->components())
+            for (auto* component : selected->components())
             {
                 const auto typeName = component->typeName();
                 ImGui::TextUnformatted(typeName.data(), typeName.data() + typeName.size());
@@ -156,14 +176,21 @@ void EditorLayer::render(const Scene& scene)
     }
     ImGui::End();
 
-    if (m_selectedEntity)
+    // Delete key removes the selection while an editor window has focus and no text field is being edited.
+    if (selected && ImGui::IsWindowFocused(ImGuiFocusedFlags_AnyWindow) && !ImGui::GetIO().WantTextInput &&
+        ImGui::IsKeyPressed(ImGuiKey_Delete, false))
     {
-        if (auto* transform = m_selectedEntity->getComponent<TransformComponent>())
+        scene.removeObject(*selected);
+    }
+
+    if (selected)
+    {
+        if (auto* transform = selected->getComponent<TransformComponent>())
         {
             if (const CameraComponent* camera = scene.activeCamera())
             {
                 const ImGuiIO& io = ImGui::GetIO();
-                ImGuizmo::SetOrthographic(false);
+                ImGuizmo::SetOrthographic(camera->isOrthographic());
                 ImGuizmo::SetDrawlist(ImGui::GetBackgroundDrawList());
                 ImGuizmo::SetRect(0.0f, 0.0f, io.DisplaySize.x, io.DisplaySize.y);
 
@@ -178,15 +205,12 @@ void EditorLayer::render(const Scene& scene)
 
                     switch (m_gizmoOperation)
                     {
-                        case GizmoOperation::Translate:
-                            transform->setPosition({translation[0], translation[1], translation[2]});
-                            break;
+                        case GizmoOperation::Translate: transform->setPosition({translation[0], translation[1], translation[2]}); break;
                         case GizmoOperation::Rotate:
-                            transform->setRotationEuler(glm::radians(glm::vec3{rotationDegrees[0], rotationDegrees[1], rotationDegrees[2]}));
+                            transform->setRotationEuler(
+                                glm::radians(glm::vec3{rotationDegrees[0], rotationDegrees[1], rotationDegrees[2]}));
                             break;
-                        case GizmoOperation::Scale:
-                            transform->setScale({scale[0], scale[1], scale[2]});
-                            break;
+                        case GizmoOperation::Scale: transform->setScale({scale[0], scale[1], scale[2]}); break;
                     }
                 }
             }
@@ -195,6 +219,76 @@ void EditorLayer::render(const Scene& scene)
 
     ImGui::Render();
     m_rendererBackend->renderDrawData();
+}
+
+void EditorLayer::drawViewModeButtons(CameraComponent* camera)
+{
+    ImGui::Separator();
+
+    ImGui::BeginDisabled(camera == nullptr);
+
+    const auto modeButton = [this, camera](const char* label, EditorViewMode mode)
+    {
+        const bool isActive = (m_viewMode == mode);
+        if (isActive)
+        {
+            ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+        }
+
+        if (ImGui::SmallButton(label) && !isActive && camera)
+        {
+            if (mode == EditorViewMode::Mode2D)
+            {
+                enter2DView(*camera);
+            }
+            else
+            {
+                enter3DView(*camera);
+            }
+        }
+
+        if (isActive)
+        {
+            ImGui::PopStyleColor();
+        }
+    };
+
+    modeButton("3D", EditorViewMode::Mode3D);
+    modeButton("2D", EditorViewMode::Mode2D);
+
+    ImGui::EndDisabled();
+}
+
+void EditorLayer::enter2DView(CameraComponent& camera)
+{
+    m_saved3DView = Saved3DView{.position = camera.position(),
+        .yaw = camera.yaw(),
+        .pitch = camera.pitch(),
+        .fov = camera.fov(),
+        .nearPlane = camera.nearPlane(),
+        .farPlane = camera.farPlane()};
+
+    const glm::vec3 position = camera.position();
+
+    camera.setOrthographic(c_view2DHalfHeight, camera.aspectRatio(), c_view2DNearPlane, c_view2DFarPlane);
+    camera.setYawPitch(c_view2DYaw, c_view2DPitch);
+    camera.setPosition({position.x, position.y, c_view2DCameraZ});
+
+    m_viewMode = EditorViewMode::Mode2D;
+}
+
+void EditorLayer::enter3DView(CameraComponent& camera)
+{
+    if (m_saved3DView)
+    {
+        // The current aspect ratio is kept: the window may have been resized while in 2D.
+        camera.setPerspective(m_saved3DView->fov, camera.aspectRatio(), m_saved3DView->nearPlane, m_saved3DView->farPlane);
+        camera.setYawPitch(m_saved3DView->yaw, m_saved3DView->pitch);
+        camera.setPosition(m_saved3DView->position);
+        m_saved3DView.reset();
+    }
+
+    m_viewMode = EditorViewMode::Mode3D;
 }
 
 bool EditorLayer::wantsCaptureMouse() const

@@ -20,5 +20,9 @@ public:
 
     virtual void drawIndexed(IVertexArray* vertexArray) = 0;
     virtual void setViewport(int x, int y, int width, int height) = 0;
+
+    // Standard (non-premultiplied) alpha blending: src * srcAlpha + dst * (1 - srcAlpha).
+    virtual void setBlending(bool enabled) = 0;
+    virtual void setDepthWrite(bool enabled) = 0;
 };
 }  // namespace DarrJorge

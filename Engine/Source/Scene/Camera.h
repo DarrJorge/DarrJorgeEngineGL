@@ -4,6 +4,12 @@
 
 namespace DarrJorge
 {
+enum class ProjectionType
+{
+    Perspective,
+    Orthographic
+};
+
 class Camera
 {
 public:
@@ -14,6 +20,21 @@ public:
 
     void setPosition(const glm::vec3& position);
     void setPerspective(float fovDegrees, float aspectRatio, float nearPlane, float farPlane);
+    // halfHeight is half of the visible height in world units, so the view does not depend on window resolution.
+    void setOrthographic(float halfHeight, float aspectRatio, float nearPlane, float farPlane);
+
+    [[nodiscard]] ProjectionType projectionType() const { return m_projectionType; }
+
+    // Changes only the orthographic size (zoom); the projection type is left as is.
+    void setOrthoHalfHeight(float halfHeight);
+
+    [[nodiscard]] float yaw() const { return m_yaw; }
+    [[nodiscard]] float pitch() const { return m_pitch; }
+    [[nodiscard]] float fov() const { return m_fov; }
+    [[nodiscard]] float orthoHalfHeight() const { return m_orthoHalfHeight; }
+    [[nodiscard]] float aspectRatio() const { return m_aspectRatio; }
+    [[nodiscard]] float nearPlane() const { return m_nearPlane; }
+    [[nodiscard]] float farPlane() const { return m_farPlane; }
 
     void setAspectRatio(float aspect);
 
@@ -37,7 +58,10 @@ private:
     glm::vec3 m_forward{0.0f, 0.0f, -1.0f};
     static constexpr glm::vec3 c_up{0.0f, 1.0f, 0.0f};
 
+    ProjectionType m_projectionType{ProjectionType::Perspective};
+
     float m_fov = 45.0f;
+    float m_orthoHalfHeight = 5.0f;
     float m_aspectRatio = 16.0f / 9.0f;
     float m_nearPlane = 0.1f;
     float m_farPlane = 100.0f;
