@@ -6,17 +6,25 @@
 #include "Physics/IPhysicsWorld.h"
 #include "Physics/PhysicsWorldFactory.h"
 
+#include <algorithm>
+#include <utility>
+
 using namespace DarrJorge;
 
-Scene::Scene() : m_physicsWorld(PhysicsWorldFactory::Create())
-{
-}
+Scene::Scene() : m_physicsWorld(PhysicsWorldFactory::Create()) {}
 
 Scene::~Scene() = default;
 
 void Scene::addObject(std::shared_ptr<Entity> entity)
 {
     m_entities.push_back(entity);
+}
+
+void Scene::removeObject(const Entity& entity)
+{
+    if (std::ranges::find(m_pendingRemoval, &entity) != m_pendingRemoval.end()) return;
+
+    m_pendingRemoval.push_back(&entity);
 }
 
 const std::vector<std::shared_ptr<Entity>>& Scene::entities() const
@@ -32,6 +40,30 @@ void Scene::update(float deltaTime)
     {
         entity->update(deltaTime);
     }
+
+    flushPendingRemovals();
+}
+
+void Scene::flushPendingRemovals()
+{
+    if (m_pendingRemoval.empty()) return;
+
+    // Taken out first so a destructor that calls removeObject() does not modify the list being processed.
+    const std::vector<const Entity*> pending = std::exchange(m_pendingRemoval, {});
+    const auto isPending = [&pending](const Entity* entity) { return std::ranges::find(pending, entity) != pending.end(); };
+
+    if (m_activeCameraEntity && isPending(m_activeCameraEntity.get()))
+    {
+        m_activeCameraEntity.reset();
+    }
+
+    if (m_lightEntity && isPending(m_lightEntity.get()))
+    {
+        m_lightEntity.reset();
+    }
+
+    // Unknown entities are simply not matched, so removing one is a no-op.
+    std::erase_if(m_entities, [&](const std::shared_ptr<Entity>& entity) { return isPending(entity.get()); });
 }
 
 void Scene::setActiveCamera(std::shared_ptr<Entity> cameraEntity)
@@ -82,6 +114,17 @@ void Scene::onMouseButton(MouseButton button, KeyAction action)
         if (auto* controller = camera->owner()->getComponent<CameraControllerComponent>())
         {
             controller->onMouseButton(button, action);
+        }
+    }
+}
+
+void Scene::onMouseScroll(double yOffset)
+{
+    if (auto* camera = activeCamera())
+    {
+        if (auto* controller = camera->owner()->getComponent<CameraControllerComponent>())
+        {
+            controller->onMouseScroll(yOffset);
         }
     }
 }

@@ -19,6 +19,8 @@ public:
     ~Scene();
 
     void addObject(std::shared_ptr<Entity> entity);
+    // Deferred: the entity is destroyed at the end of the next update(), so it is safe to call from a component's update().
+    void removeObject(const Entity& entity);
     void update(float deltaTime);
 
     [[nodiscard]] const std::vector<std::shared_ptr<Entity>>& entities() const;
@@ -30,11 +32,15 @@ public:
     void onKeyEvent(Key key, KeyAction action);
     void onMouseMove(double x, double y);
     void onMouseButton(MouseButton button, KeyAction action);
+    void onMouseScroll(double yOffset);
 
     void setActiveLight(std::shared_ptr<Entity> lightEntity);
     [[nodiscard]] LightComponent* activeLight() const;
 
     [[nodiscard]] IPhysicsWorld& physicsWorld();
+
+private:
+    void flushPendingRemovals();
 
 private:
     // Declared before the entities so it is destroyed after their RigidBodyComponents release their bodies.
@@ -43,5 +49,7 @@ private:
     std::vector<std::shared_ptr<Entity>> m_entities;
     std::shared_ptr<Entity> m_activeCameraEntity;
     std::shared_ptr<Entity> m_lightEntity;
+
+    std::vector<const Entity*> m_pendingRemoval;
 };
-};
+};  // namespace DarrJorge
