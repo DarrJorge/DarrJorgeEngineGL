@@ -7,6 +7,7 @@
 #include "Physics/PhysicsWorldFactory.h"
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 using namespace DarrJorge;
@@ -17,7 +18,15 @@ Scene::~Scene() = default;
 
 void Scene::addObject(std::shared_ptr<Entity> entity)
 {
-    m_entities.push_back(entity);
+    if (!entity) return;
+
+    if (m_isUpdating)
+    {
+        m_pendingAdditions.push_back(std::move(entity));
+        return;
+    }
+
+    m_entities.push_back(std::move(entity));
 }
 
 void Scene::removeObject(const Entity& entity)
@@ -36,12 +45,24 @@ void Scene::update(float deltaTime)
 {
     m_physicsWorld->step(deltaTime);
 
+    m_isUpdating = true;
     for (const auto& entity : m_entities)
     {
         entity->update(deltaTime);
     }
+    m_isUpdating = false;
 
+    // Additions first, so an entity both spawned and removed in the same frame is removed too.
+    flushPendingAdditions();
     flushPendingRemovals();
+}
+
+void Scene::flushPendingAdditions()
+{
+    if (m_pendingAdditions.empty()) return;
+
+    std::ranges::move(m_pendingAdditions, std::back_inserter(m_entities));
+    m_pendingAdditions.clear();
 }
 
 void Scene::flushPendingRemovals()

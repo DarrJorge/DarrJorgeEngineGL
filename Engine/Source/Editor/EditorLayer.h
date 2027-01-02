@@ -36,6 +36,9 @@ public:
     explicit EditorLayer(IWindow& window);
     ~EditorLayer();
 
+    // False when no ImGui backend exists for this platform; the engine then runs without the editor.
+    [[nodiscard]] bool isValid() const;
+
     void render(Scene& scene);
 
     [[nodiscard]] bool wantsCaptureMouse() const;

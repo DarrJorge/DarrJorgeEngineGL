@@ -5,6 +5,8 @@
 #include "Render/Renderer/Renderer.h"
 #include "Scene/Scene.h"
 #include "Editor/EditorLayer.h"
+#include "Resource/ShaderFactory.h"
+#include "Resource/TextureFactory.h"
 #include "Log/Log.h"
 
 #include <chrono>
@@ -43,6 +45,11 @@ Engine::Engine(std::unique_ptr<WindowManager> windowManager, std::unique_ptr<IAp
         if (settings.enableEditor)
         {
             m_editorLayer = std::make_unique<EditorLayer>(*window);
+            if (!m_editorLayer->isValid())
+            {
+                LOG(LogEngine, Warning, "Editor is not supported with this window/renderer backend; running without it.");
+                m_editorLayer.reset();
+            }
         }
         m_window = window;
     }
@@ -59,7 +66,18 @@ Engine::Engine(std::unique_ptr<WindowManager> windowManager, std::unique_ptr<IAp
     m_initialized = true;
 }
 
-Engine::~Engine() = default;
+Engine::~Engine()
+{
+    // Everything holding GPU resources must go while the window (and its graphics context) is still alive;
+    // the window and window manager are destroyed after this body, as members.
+    m_editorLayer.reset();
+    m_scene.reset();
+    m_renderer.reset();
+
+    // The factory caches are process-wide statics and would otherwise release GPU objects after the context is gone.
+    ShaderFactory::clearCache();
+    TextureFactory::clearCache();
+}
 
 void Engine::run()
 {

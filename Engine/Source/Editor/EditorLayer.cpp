@@ -291,6 +291,11 @@ void EditorLayer::enter3DView(CameraComponent& camera)
     m_viewMode = EditorViewMode::Mode3D;
 }
 
+bool EditorLayer::isValid() const
+{
+    return m_platformBackend && m_rendererBackend;
+}
+
 bool EditorLayer::wantsCaptureMouse() const
 {
     return ImGui::GetIO().WantCaptureMouse;

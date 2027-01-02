@@ -60,6 +60,7 @@ std::expected<WindowId, WindowCreationError> GLFWWindowManager::createWindow(con
     }
 
     window->setWindowForCurrentContext();
+    glfwSwapInterval(settings.vsync ? 1 : 0);
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {

@@ -15,13 +15,19 @@ DEFINE_LOG_CATEGORY_STATIC(LogTextureFactory);
 namespace
 {
 constexpr size_t c_maxCachedTextures = 64;
+
+LRUCache<std::string, std::shared_ptr<ITexture>>& cache()
+{
+    static LRUCache<std::string, std::shared_ptr<ITexture>> s_cache(c_maxCachedTextures);
+    return s_cache;
 }
+}  // namespace
 
 std::shared_ptr<ITexture> TextureFactory::createFromFile(const std::string& path)
 {
-    static LRUCache<std::string, std::shared_ptr<ITexture>> s_cache(c_maxCachedTextures);
+    auto& textureCache = cache();
 
-    if (auto cached = s_cache.get(path))
+    if (auto cached = textureCache.get(path))
     {
         return cached->get();
     }
@@ -44,7 +50,12 @@ std::shared_ptr<ITexture> TextureFactory::createFromFile(const std::string& path
 
     stbi_image_free(pixels);
 
-    s_cache.put(path, texture);
+    textureCache.put(path, texture);
 
     return texture;
+}
+
+void TextureFactory::clearCache()
+{
+    cache().clear();
 }

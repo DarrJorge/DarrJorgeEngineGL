@@ -13,21 +13,16 @@ namespace DarrJorge
 class Mesh;
 class MeshRendererComponent;
 
-class Entity
+// Components keep a raw pointer to their owner (set in addComponent), so an Entity must stay at one address.
+// Entities live behind std::shared_ptr; moving one would leave every component's owner() pointing at the old object.
+class Entity : public NonMoveable
 {
 public:
     Entity() = default;
     ~Entity() = default;
 
-    Entity(const Entity&) = delete;
-    Entity& operator=(const Entity&) = delete;
-
-    Entity(Entity&&) = default;
-    Entity& operator=(Entity&&) = default;
-
 public:
-    template<typename T, typename ... Args>
-    T& addComponent(Args&&... args)
+    template <typename T, typename... Args> T& addComponent(Args&&... args)
     {
         static_assert(std::is_base_of_v<Component, T>, "T must derive from Component");
 
@@ -38,8 +33,7 @@ public:
         return result;
     }
 
-    template <typename T>
-    T* getComponent()
+    template <typename T> T* getComponent()
     {
         static_assert(std::is_base_of_v<Component, T>);
 
@@ -47,8 +41,7 @@ public:
         return it != m_components.end() ? static_cast<T*>(it->second.get()) : nullptr;
     }
 
-    template <typename T>
-    const T* getComponent() const
+    template <typename T> const T* getComponent() const
     {
         static_assert(std::is_base_of_v<Component, T>);
 
@@ -56,14 +49,9 @@ public:
         return it != m_components.end() ? static_cast<T*>(it->second.get()) : nullptr;
     }
 
-    template <typename T>
-    [[nodiscard]] bool hasComponent() const
-    {
-        return getComponent<T>() != nullptr;
-    }
+    template <typename T> [[nodiscard]] bool hasComponent() const { return getComponent<T>() != nullptr; }
 
-    template <typename T>
-    void removeComponent()
+    template <typename T> void removeComponent()
     {
         static_assert(std::is_base_of_v<Component, T>);
 
@@ -90,4 +78,4 @@ private:
     std::unordered_map<ComponentTypeId, std::unique_ptr<Component>> m_components;
     std::string m_name;
 };
-}
+}  // namespace DarrJorge

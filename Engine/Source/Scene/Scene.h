@@ -18,6 +18,8 @@ public:
     Scene();
     ~Scene();
 
+    // Added immediately outside update(); during update() (e.g. a component spawning a bullet) the entity is
+    // queued and joins the scene at the end of that update, so the entity loop is never invalidated.
     void addObject(std::shared_ptr<Entity> entity);
     // Deferred: the entity is destroyed at the end of the next update(), so it is safe to call from a component's update().
     void removeObject(const Entity& entity);
@@ -40,6 +42,7 @@ public:
     [[nodiscard]] IPhysicsWorld& physicsWorld();
 
 private:
+    void flushPendingAdditions();
     void flushPendingRemovals();
 
 private:
@@ -50,6 +53,8 @@ private:
     std::shared_ptr<Entity> m_activeCameraEntity;
     std::shared_ptr<Entity> m_lightEntity;
 
+    bool m_isUpdating{false};
+    std::vector<std::shared_ptr<Entity>> m_pendingAdditions;
     std::vector<const Entity*> m_pendingRemoval;
 };
 };  // namespace DarrJorge

@@ -9,8 +9,7 @@
 
 namespace DarrJorge
 {
-template<typename Key, typename Value>
-class LRUCache
+template <typename Key, typename Value> class LRUCache
 {
 public:
     using value_type = std::pair<Key, Value>;
@@ -20,8 +19,7 @@ public:
 
     explicit LRUCache(size_t capacity) : m_capacity(capacity)
     {
-        if (capacity == 0)
-            throw std::invalid_argument("Capacity must be > 0");
+        if (capacity == 0) throw std::invalid_argument("Capacity must be > 0");
     }
 
     std::optional<std::reference_wrapper<const Value>> get(const Key& key)
@@ -63,9 +61,12 @@ public:
         }
     }
 
-    bool contains(const Key& key) const
+    bool contains(const Key& key) const { return m_idx.find(key) != m_idx.end(); }
+
+    void clear() noexcept
     {
-        return m_idx.find(key) != m_idx.end();
+        m_idx.clear();
+        m_entries.clear();
     }
 
     [[nodiscard]] size_t size() const noexcept { return m_entries.size(); }
@@ -76,4 +77,4 @@ private:
     list_type m_entries;
     map_type m_idx;
 };
-}
+}  // namespace DarrJorge

@@ -10,14 +10,20 @@ using namespace DarrJorge;
 namespace
 {
 constexpr size_t c_maxCachedShaders = 32;
+
+LRUCache<std::string, std::shared_ptr<IShader>>& cache()
+{
+    static LRUCache<std::string, std::shared_ptr<IShader>> s_cache(c_maxCachedShaders);
+    return s_cache;
 }
+}  // namespace
 
 std::shared_ptr<IShader> ShaderFactory::createShader(const std::string& vertexPath, const std::string& fragmentPath)
 {
-    static LRUCache<std::string, std::shared_ptr<IShader>> s_cache(c_maxCachedShaders);
+    auto& shaderCache = cache();
 
     const std::string key = vertexPath + "|" + fragmentPath;
-    if (auto cached = s_cache.get(key))
+    if (auto cached = shaderCache.get(key))
     {
         return cached->get();
     }
@@ -28,7 +34,12 @@ std::shared_ptr<IShader> ShaderFactory::createShader(const std::string& vertexPa
     auto renderDevice = RenderDeviceFactory::Create();
     auto shader = renderDevice->createShaderProgram(vertexSource, fragmentSource);
 
-    s_cache.put(key, shader);
+    shaderCache.put(key, shader);
 
     return shader;
+}
+
+void ShaderFactory::clearCache()
+{
+    cache().clear();
 }

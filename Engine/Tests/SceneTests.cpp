@@ -151,3 +151,77 @@ TEST(SceneTest, RemovingRigidBodyEntityDestroysPhysicsBody)
     scene.physicsWorld().getBodyTransform(bodyId, position, rotation);
     EXPECT_EQ(position, glm::vec3{0.0f});
 }
+
+namespace
+{
+class SpawningComponent : public ComponentBase<SpawningComponent>
+{
+public:
+    SpawningComponent(Scene& scene, int count, bool removeSpawned) : m_scene(scene), m_count(count), m_removeSpawned(removeSpawned) {}
+
+    void update(float) override
+    {
+        for (int i = 0; i < m_count; ++i)
+        {
+            auto bullet = std::make_shared<Entity>();
+            bullet->setName("Bullet");
+            bullet->addComponent<CountingComponent>();
+            m_scene.addObject(bullet);
+            spawned.push_back(bullet);
+            sizesAfterAdd.push_back(m_scene.entities().size());
+
+            if (m_removeSpawned) m_scene.removeObject(*bullet);
+        }
+    }
+
+    [[nodiscard]] std::string_view typeName() const override { return "Spawning"; }
+
+    std::vector<std::weak_ptr<Entity>> spawned;
+    std::vector<size_t> sizesAfterAdd;
+
+private:
+    Scene& m_scene;
+    int m_count;
+    bool m_removeSpawned;
+};
+}  // namespace
+
+TEST(SceneTest, EntitiesAddedDuringUpdateJoinAfterTheLoop)
+{
+    Scene scene;
+    auto spawner = addEntity(scene, "Spawner");
+    // Enough additions to force the entity vector to reallocate mid-loop if they were not deferred.
+    auto& spawning = spawner->addComponent<SpawningComponent>(scene, 64, false);
+
+    scene.update(c_frameTime);
+
+    // The vector being iterated must not change while the loop runs (growing it could reallocate under the loop).
+    for (const size_t size : spawning.sizesAfterAdd)
+    {
+        EXPECT_EQ(size, 1u);
+    }
+
+    ASSERT_EQ(scene.entities().size(), 65u);
+    ASSERT_EQ(spawning.spawned.size(), 64u);
+
+    // Spawned entities join at the end of the frame, so they are first updated on the next one.
+    const auto bullet = spawning.spawned.front().lock();
+    ASSERT_NE(bullet, nullptr);
+    EXPECT_EQ(bullet->getComponent<CountingComponent>()->updates, 0);
+
+    spawner->removeComponent<SpawningComponent>();
+    scene.update(c_frameTime);
+    EXPECT_EQ(bullet->getComponent<CountingComponent>()->updates, 1);
+}
+
+TEST(SceneTest, EntitySpawnedAndRemovedInSameFrameIsDestroyed)
+{
+    Scene scene;
+    auto spawner = addEntity(scene, "Spawner");
+    auto& spawning = spawner->addComponent<SpawningComponent>(scene, 1, true);
+
+    scene.update(c_frameTime);
+
+    EXPECT_TRUE(spawning.spawned.front().expired());
+    EXPECT_EQ(scene.entities().size(), 1u);
+}

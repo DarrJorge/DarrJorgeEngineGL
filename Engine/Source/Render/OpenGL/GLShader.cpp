@@ -18,7 +18,7 @@ GLShader::GLShader(const std::string& vertexSourceCode, const std::string& fragm
     {
         char infoLog[512];
         glGetShaderInfoLog(vertexShader, 512, nullptr, infoLog);
-        LOG(LogShader, Error, "ERROR::SHADER::VERTEX::COMPILATION_FAILED: ", infoLog);
+        LOG(LogShader, Error, "Vertex shader compilation failed: {}", infoLog);
     }
 
     auto fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
@@ -31,7 +31,7 @@ GLShader::GLShader(const std::string& vertexSourceCode, const std::string& fragm
     {
         char infoLog[512];
         glGetShaderInfoLog(fragmentShader, 512, nullptr, infoLog);
-        LOG(LogShader, Error, "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED: ", infoLog);
+        LOG(LogShader, Error, "Fragment shader compilation failed: {}", infoLog);
     }
 
     // link shaders
@@ -45,7 +45,7 @@ GLShader::GLShader(const std::string& vertexSourceCode, const std::string& fragm
     {
         char infoLog[512];
         glGetProgramInfoLog(m_shaderProgram, 512, nullptr, infoLog);
-        LOG(LogShader, Error, "ERROR::SHADER::PROGRAM::LINKING_FAILED_FAILED: ", infoLog);
+        LOG(LogShader, Error, "Shader program linking failed: {}", infoLog);
     }
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);

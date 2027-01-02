@@ -4,6 +4,8 @@
 #include <GLFW/glfw3.h>
 
 #include "Render/Renderer/RenderCommand.h"
+#include "Resource/ShaderFactory.h"
+#include "Resource/TextureFactory.h"
 
 namespace DarrJorge::TestUtils
 {
@@ -40,6 +42,10 @@ public:
 
     ~GLTestContext()
     {
+        // Cached GL objects belong to this context; a later context must not reuse them.
+        ShaderFactory::clearCache();
+        TextureFactory::clearCache();
+
         if (m_window) glfwDestroyWindow(m_window);
         if (m_glfwInitialized) glfwTerminate();
     }

@@ -17,6 +17,8 @@ struct WindowSettings
     int height{720};
     int x{100};
     int y{100};
+
+    bool vsync{true};
 };
 
 enum class CursorMode : uint8_t

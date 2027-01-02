@@ -159,7 +159,7 @@ target_include_directories(${PROJECT_NAME}Lib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR
 target_include_directories(${PROJECT_NAME}Lib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/imguizmo)
 
 # tests
-add_executable(${PROJECT_NAME}TestRunner Tests/InputEventTests.cpp Tests/EventsTests.cpp Tests/GLFWKeyMapperTests.cpp Tests/PhysicsTests.cpp Tests/SceneTests.cpp Tests/GLTestContext.h Tests/GLVertexArrayTests.cpp Tests/GLRendererTests.cpp Tests/CameraTests.cpp Tests/CameraControllerTests.cpp Tests/SpriteSortingTests.cpp)
+add_executable(${PROJECT_NAME}TestRunner Tests/InputEventTests.cpp Tests/EventsTests.cpp Tests/GLFWKeyMapperTests.cpp Tests/PhysicsTests.cpp Tests/SceneTests.cpp Tests/GLTestContext.h Tests/GLVertexArrayTests.cpp Tests/GLRendererTests.cpp Tests/CameraTests.cpp Tests/CameraControllerTests.cpp Tests/SpriteSortingTests.cpp Tests/UtilityTests.cpp)
 target_link_libraries(${PROJECT_NAME}TestRunner PRIVATE ${PROJECT_NAME}Lib)
 
 # ###
