@@ -13,7 +13,7 @@
 #include "Resource/MeshFactory.h"
 #include "Resource/MaterialFactory.h"
 #include "Resource/TextureFactory.h"
-#include "EngineConfig.h"
+#include "Core/FileUtils.h"
 
 #include <format>
 
@@ -94,9 +94,8 @@ std::unique_ptr<Scene> SceneFactory::createDemoScene()
         RigidBodyDesc{.shape = {glm::vec3{0.5f}}, .position = {1.5f, 6.0f, 1.5f}, .rotationEuler = {0.4f, 0.3f, 0.2f}, .mass = 1.0f});
 
     // Sprites on a plane behind the cubes: flat panels in the 3D view, layered and partly transparent in the 2D view.
-    const std::string texturesDir = std::string(ENGINE_RESOURCES_DIR) + "/Textures/";
-    auto brick = TextureFactory::createFromFile(texturesDir + "brick.png");
-    auto circle = TextureFactory::createFromFile(texturesDir + "circle.png");
+    auto brick = TextureFactory::createFromFile(FileUtils::resourcePath("Textures/brick.png"));
+    auto circle = TextureFactory::createFromFile(FileUtils::resourcePath("Textures/circle.png"));
 
     constexpr float spriteZ = -6.0f;
     // Added out of layer order on purpose: the renderer must sort them.

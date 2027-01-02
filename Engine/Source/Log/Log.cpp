@@ -4,6 +4,8 @@
 #include "spdlog/sinks/stdout_color_sinks.h"
 #include "spdlog/sinks/basic_file_sink.h"
 
+#include "Core/FileUtils.h"
+
 #include <filesystem>
 #include <chrono>
 #include <unordered_map>
@@ -79,11 +81,14 @@ private:
         const auto timestamp = std::format(c_timestampFormat, nowSeconds);
         const auto filename = std::format("{}-{}.{}", c_logFilePrefix, timestamp, c_logFileExtension);
 
+        // Next to the executable, so logs do not scatter across whatever the working directory happens to be.
+        const fs::path executableDir = FileUtils::executableDirectory();
+        const fs::path logDir = executableDir.empty() ? c_logDirectory : executableDir / c_logDirectory;
+
         std::error_code errorCode;
-        fs::create_directory(c_logDirectory, errorCode);
+        fs::create_directories(logDir, errorCode);
         if (errorCode)
         {
-            const auto logDir = fs::current_path() / c_logDirectory;
             m_consoleLogger->log(spdlog::level::err, std::format("Failed to create log directory: {}", logDir.string()));
 
             const auto defaultLogDir = fs::current_path() / filename;
@@ -92,7 +97,7 @@ private:
             return fs::path(filename);
         }
 
-        return c_logDirectory / filename;
+        return logDir / filename;
     }
 };
 

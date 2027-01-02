@@ -18,7 +18,7 @@
 #include "Scene/Components/SpriteRendererComponent.h"
 #include "Resource/MeshFactory.h"
 #include "Resource/ShaderFactory.h"
-#include "EngineConfig.h"
+#include "Core/FileUtils.h"
 
 #include <glm/gtc/type_ptr.hpp>
 
@@ -31,8 +31,8 @@ Renderer::Renderer()
     RenderCommand::init();
 
     m_quadMesh = MeshFactory::createQuad();
-    m_spriteShader = ShaderFactory::createShader(std::string(ENGINE_RESOURCES_DIR) + "/Shaders/sprite.vertex.shader",
-        std::string(ENGINE_RESOURCES_DIR) + "/Shaders/sprite.fragment.shader");
+    m_spriteShader = ShaderFactory::createShader(
+        FileUtils::resourcePath("Shaders/sprite.vertex.shader"), FileUtils::resourcePath("Shaders/sprite.fragment.shader"));
 
     constexpr unsigned char c_whitePixel[] = {255, 255, 255, 255};
     m_whiteTexture = RenderDeviceFactory::Create()->createTexture(c_whitePixel, 1, 1, TextureFormat::RGBA8);

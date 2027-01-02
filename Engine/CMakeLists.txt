@@ -159,8 +159,20 @@ target_include_directories(${PROJECT_NAME}Lib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR
 target_include_directories(${PROJECT_NAME}Lib PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/imguizmo)
 
 # tests
-add_executable(${PROJECT_NAME}TestRunner Tests/InputEventTests.cpp Tests/EventsTests.cpp Tests/GLFWKeyMapperTests.cpp Tests/PhysicsTests.cpp Tests/SceneTests.cpp Tests/GLTestContext.h Tests/GLVertexArrayTests.cpp Tests/GLRendererTests.cpp Tests/CameraTests.cpp Tests/CameraControllerTests.cpp Tests/SpriteSortingTests.cpp Tests/UtilityTests.cpp)
+add_executable(${PROJECT_NAME}TestRunner Tests/InputEventTests.cpp Tests/EventsTests.cpp Tests/GLFWKeyMapperTests.cpp Tests/PhysicsTests.cpp Tests/SceneTests.cpp Tests/GLTestContext.h Tests/GLVertexArrayTests.cpp Tests/GLRendererTests.cpp Tests/CameraTests.cpp Tests/CameraControllerTests.cpp Tests/SpriteSortingTests.cpp Tests/UtilityTests.cpp Tests/FileUtilsTests.cpp)
 target_link_libraries(${PROJECT_NAME}TestRunner PRIVATE ${PROJECT_NAME}Lib)
+
+# ###
+# resources: copied next to the binaries on every build, so a build folder runs on any machine
+# (FileUtils::resourcesDirectory() looks for "<executable dir>/Resources" first)
+# ###
+add_custom_target(${PROJECT_NAME}Resources ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            ${CMAKE_CURRENT_SOURCE_DIR}/Source/Resources
+            $<TARGET_FILE_DIR:${PROJECT_NAME}>/Resources
+    COMMENT "Copying resources next to the binaries")
+add_dependencies(${PROJECT_NAME} ${PROJECT_NAME}Resources)
+add_dependencies(${PROJECT_NAME}TestRunner ${PROJECT_NAME}Resources)
 
 # ###
 # window backend
